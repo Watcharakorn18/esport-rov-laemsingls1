@@ -1,0 +1,2261 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RoV Arena | ระบบจัดการแข่ง</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Anuphan:wght@400;600;800&family=Russo+One&display=swap');
+
+  :root{
+    --bg: #08070f;
+    --panel: #15121f;
+    --panel-2: #1c1830;
+    --line: #2e2848;
+    --gold: #f3c34d;
+    --purple: #8b5cf6;
+    --teal: #34d8c4;
+    --text: #e8e6f0;
+    --muted: #8a84a3;
+    --danger: #f06b6b;
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{ perspective: 1400px; }
+  body{
+    background:
+      radial-gradient(circle at 12% -10%, color-mix(in srgb, var(--purple) 28%, transparent) 0%, transparent 45%),
+      radial-gradient(circle at 92% 110%, color-mix(in srgb, var(--teal) 22%, transparent) 0%, transparent 45%),
+      var(--bg);
+    color: var(--text);
+    font-family: 'Anuphan', sans-serif;
+    min-height: 100vh;
+    padding-bottom: 60px;
+    transition: background .4s;
+  }
+
+  header{
+    padding: 32px 20px 22px;
+    text-align:center;
+    border-bottom: 1px solid var(--line);
+    position:relative;
+  }
+  header h1{
+    font-family:'Russo One', sans-serif;
+    font-size: 30px;
+    letter-spacing: 3px;
+    color: var(--gold);
+    text-shadow: 0 0 22px color-mix(in srgb, var(--gold) 45%, transparent), 0 2px 0 rgba(0,0,0,0.6);
+    transition: color .3s;
+  }
+  header p{
+    color: var(--muted);
+    margin-top:7px;
+    font-size: 13px;
+  }
+
+  nav{
+    display:flex;
+    flex-wrap: wrap;
+    justify-content:center;
+    gap: 6px;
+    margin: 22px auto 0;
+    max-width: 600px;
+    padding: 0 12px;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: color-mix(in srgb, var(--bg) 90%, transparent);
+    backdrop-filter: blur(12px);
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+  nav button{
+    flex:1;
+    min-width: 88px;
+    position:relative;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    color: var(--muted);
+    font-family:'Anuphan',sans-serif;
+    font-weight:600;
+    font-size: 12px;
+    padding: 10px 4px;
+    border-radius: 10px;
+    cursor:pointer;
+    transition: color .25s, border-color .25s;
+    overflow:hidden;
+    transform-style: preserve-3d;
+  }
+  nav button.active{
+    color: #fff;
+    border-color: var(--purple);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--purple) 60%, transparent), 0 6px 18px -6px color-mix(in srgb, var(--purple) 70%, transparent), inset 0 0 18px color-mix(in srgb, var(--purple) 25%, transparent);
+  }
+  nav button.active::before{
+    content:"";
+    position:absolute; top:0; left:-60%;
+    width: 60%; height: 100%;
+    background: linear-gradient(100deg, transparent, rgba(255,255,255,0.35), transparent);
+    animation: sweep 1.8s ease-in-out infinite;
+  }
+  @keyframes sweep{
+    0%{ left:-60%; }
+    60%{ left: 110%; }
+    100%{ left: 110%; }
+  }
+
+  main{
+    max-width: 540px;
+    margin: 24px auto;
+    padding: 0 16px;
+  }
+
+  .card{
+    background: linear-gradient(155deg, var(--panel), var(--panel-2));
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 16px;
+    transform-style: preserve-3d;
+    transition: transform .25s ease, box-shadow .25s ease;
+    box-shadow: 0 14px 30px -16px rgba(0,0,0,0.7), 0 0 0 1px rgba(255,255,255,0.02) inset;
+  }
+  .card:hover{
+    box-shadow: 0 22px 40px -16px color-mix(in srgb, var(--purple) 40%, transparent), 0 0 0 1px rgba(255,255,255,0.04) inset;
+  }
+  .card h2{
+    font-size: 16px;
+    color: var(--teal);
+    margin-bottom: 4px;
+    font-family:'Russo One', sans-serif;
+    letter-spacing: 1px;
+    transition: color .3s;
+  }
+  .card .sub{
+    font-size: 12px; color: var(--muted); margin-bottom: 14px;
+  }
+  .card h3{
+    font-size: 13px;
+    color: var(--text);
+    margin: 18px 0 4px;
+    font-weight:800;
+  }
+
+  label{
+    display:block;
+    font-size: 12px;
+    color: var(--muted);
+    margin: 12px 0 6px;
+  }
+  input[type="text"], input[type="password"], input[type="number"]{
+    width:100%;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 11px 12px;
+    color: var(--text);
+    font-family:'Anuphan',sans-serif;
+    font-size: 14px;
+    outline:none;
+    transition: border-color .2s, box-shadow .2s;
+  }
+  input:focus{ border-color: var(--purple); box-shadow: 0 0 0 3px color-mix(in srgb, var(--purple) 20%, transparent); }
+
+  input[type="color"]{
+    width: 100%;
+    height: 40px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--bg);
+    cursor:pointer;
+    padding: 4px;
+  }
+  .color-grid{
+    display:grid;
+    grid-template-columns: repeat(4,1fr);
+    gap: 10px;
+    margin-top: 8px;
+  }
+  .color-grid div label{ text-align:center; margin-bottom:6px; }
+
+  .btn{
+    width:100%;
+    margin-top: 18px;
+    background: linear-gradient(135deg, var(--purple), color-mix(in srgb, var(--purple) 60%, #2a1f55));
+    color: #fff;
+    border:none;
+    border-radius: 10px;
+    padding: 13px;
+    font-weight:800;
+    font-size: 14px;
+    cursor:pointer;
+    letter-spacing: .5px;
+    transition: transform .15s, box-shadow .15s;
+    box-shadow: 0 8px 20px -8px color-mix(in srgb, var(--purple) 70%, transparent);
+  }
+  .btn:hover{ transform: translateY(-2px); }
+  .btn:active{ transform: scale(.98); }
+  .btn.secondary{
+    background: linear-gradient(135deg, #2c2748, #221f3a);
+    border: 1px solid var(--line);
+    box-shadow:none;
+  }
+  .btn.danger-btn{
+    background: linear-gradient(135deg, #7f1d1d, #450a0a);
+    border: 1px solid #f06b6b44;
+    box-shadow: none;
+  }
+  .btn.logout{
+    background: transparent;
+    border: 1px solid var(--line);
+    color: var(--muted);
+    box-shadow:none;
+    margin-top: 0;
+  }
+  .btn-sm{
+    padding: 8px 14px;
+    font-size: 12px;
+    border-radius: 8px;
+    margin-top: 0;
+    width: auto;
+  }
+
+  .pill{
+    display:inline-block;
+    background: var(--panel-2);
+    border:1px solid var(--line);
+    color: var(--gold);
+    font-size: 11px;
+    font-weight:700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+    transition: color .3s;
+  }
+  .pill.captain-pill{
+    color: var(--gold);
+    border-color: color-mix(in srgb, var(--gold) 40%, transparent);
+    background: color-mix(in srgb, var(--gold) 10%, transparent);
+  }
+
+  .team-name{
+    font-family:'Russo One', sans-serif;
+    font-size: 24px;
+    color: #fff;
+    margin: 6px 0 4px;
+    text-shadow: 0 0 16px color-mix(in srgb, var(--purple) 60%, transparent);
+  }
+  .roster{
+    list-style:none;
+    margin-top: 12px;
+  }
+  .roster li{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 14px;
+  }
+  .roster li:last-child{border-bottom:none;}
+  .avatar{
+    width: 32px; height:32px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--teal), var(--purple));
+    display:flex; align-items:center; justify-content:center;
+    font-size: 12px; font-weight:800; color:#fff;
+    flex-shrink:0;
+    box-shadow: 0 4px 10px -4px color-mix(in srgb, var(--purple) 80%, transparent);
+  }
+  .avatar.large{ width:64px; height:64px; font-size:20px; }
+  .role-tag{
+    margin-left:auto;
+    font-size: 11px;
+    color: var(--muted);
+    background: var(--bg);
+    padding: 3px 8px;
+    border-radius: 6px;
+  }
+  .you-tag{ color: var(--gold); font-weight:800; }
+  .captain-tag{
+    font-size:10px;
+    color: var(--gold);
+    background: color-mix(in srgb, var(--gold) 15%, transparent);
+    border: 1px solid color-mix(in srgb, var(--gold) 40%, transparent);
+    padding: 2px 7px;
+    border-radius: 5px;
+    font-weight:700;
+  }
+
+  /* ===== BRACKET ===== */
+  .bracket-section-wrap{
+    width: 100vw;
+    position: relative;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 0 12px;
+    box-sizing: border-box;
+  }
+  .group-tabs{
+    display:flex;
+    gap:8px;
+    overflow-x: auto;
+    padding: 4px 2px 12px;
+    scrollbar-width:none;
+  }
+  .group-tabs::-webkit-scrollbar{ display:none; }
+  .group-tab{
+    flex-shrink:0;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    color: var(--muted);
+    font-family:'Anuphan',sans-serif;
+    font-weight:700;
+    font-size: 13px;
+    padding: 9px 20px;
+    border-radius: 10px;
+    cursor:pointer;
+    transition: all .2s;
+    white-space:nowrap;
+  }
+  .group-tab.active{
+    color:#fff;
+    border-color: var(--teal);
+    background: color-mix(in srgb, var(--teal) 15%, var(--panel));
+    box-shadow: 0 0 12px -4px color-mix(in srgb, var(--teal) 60%, transparent);
+  }
+  .bracket-card{
+    background: linear-gradient(155deg, var(--panel), var(--panel-2));
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 20px 20px 16px;
+    margin-bottom: 16px;
+    overflow: hidden;
+  }
+  .bracket-card h2{ font-size:16px; color:var(--teal); font-family:'Russo One',sans-serif; letter-spacing:1px; margin-bottom:4px; }
+  .bracket-card .sub{ font-size:12px; color:var(--muted); margin-bottom:16px; }
+
+  .bracket-scroll{
+    overflow-x: auto;
+    padding-bottom: 12px;
+    cursor: grab;
+    user-select: none;
+  }
+  .bracket-scroll:active{ cursor: grabbing; }
+  .bracket-scroll::-webkit-scrollbar{ height:6px; }
+  .bracket-scroll::-webkit-scrollbar-track{ background:var(--bg); border-radius:3px; }
+  .bracket-scroll::-webkit-scrollbar-thumb{ background:var(--line); border-radius:3px; }
+
+  .rounds{
+    display:flex;
+    gap: 0;
+    padding: 10px 2px 10px;
+    position:relative;
+    width: max-content;
+  }
+  .round{
+    display:flex;
+    flex-direction:column;
+    justify-content: space-around;
+    gap: 30px;
+    flex:1;
+    min-width: 220px;
+    padding: 0 32px;
+    position:relative;
+  }
+  .round-title{
+    font-size:13px;
+    color: var(--muted);
+    text-align:center;
+    margin-bottom: 12px;
+    text-transform:uppercase;
+    letter-spacing: 1.5px;
+    font-weight:700;
+  }
+  .match{
+    background: var(--panel-2);
+    border:1px solid var(--line);
+    border-radius: 12px;
+    overflow:hidden;
+    font-size: 15px;
+    position:relative;
+    z-index:2;
+    min-width: 190px;
+  }
+  .match .slot{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding: 14px 16px;
+    gap: 10px;
+  }
+  .match .slot:first-child{border-bottom:1px solid var(--line);}
+  .match .slot.win{
+    color: var(--gold); font-weight:800;
+    text-shadow: 0 0 10px color-mix(in srgb, var(--gold) 70%, transparent);
+  }
+  .match .slot.lose{
+    color: var(--danger); font-weight:700;
+    text-shadow: 0 0 10px color-mix(in srgb, var(--danger) 60%, transparent);
+  }
+  .match .slot.tbd{ color: var(--muted); font-style:italic;}
+  .match .score{
+    font-family:'Russo One',sans-serif;
+    font-size: 16px;
+    opacity:.8;
+  }
+  .connectors{
+    position:absolute;
+    top:0; right:-32px;
+    width: 32px; height:100%;
+    pointer-events:none;
+  }
+  .connectors svg{ width:100%; height:100%; }
+  .connectors path{
+    fill:none;
+    stroke: var(--line);
+    stroke-width: 2;
+  }
+  .connectors path.lit{ stroke: var(--purple); }
+
+  .empty{
+    text-align:center;
+    color: var(--muted);
+    font-size: 13px;
+    padding: 20px 0;
+  }
+  .note{
+    font-size: 11px;
+    color: var(--muted);
+    text-align:center;
+    margin-top: 18px;
+    line-height:1.6;
+    padding: 0 12px;
+  }
+  .error-text{
+    color: var(--danger);
+    font-size: 12px;
+    margin-top: 8px;
+    display:none;
+  }
+
+  /* ===== ADMIN ROSTER ===== */
+  .admin-row{
+    display:grid;
+    grid-template-columns: 1.4fr 0.9fr 1fr 80px auto;
+    gap: 5px;
+    align-items:center;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .admin-row:last-child{ border-bottom:none; }
+  .admin-row input{ font-size:12px; padding: 8px; }
+  .admin-row select{
+    font-size:12px; padding: 8px;
+    background: var(--bg); border:1px solid var(--line);
+    border-radius: 8px; color: var(--text);
+  }
+  .icon-btn{
+    background: var(--bg);
+    border: 1px solid var(--line);
+    color: var(--danger);
+    border-radius: 8px;
+    width: 32px; height: 32px;
+    cursor:pointer;
+    font-size: 14px;
+    line-height:1;
+  }
+  .admin-head{
+    display:grid;
+    grid-template-columns: 1.4fr 0.9fr 1fr 80px auto;
+    gap:5px;
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 6px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  /* ===== ADMIN BRACKET EDITOR ===== */
+  .bm-row{
+    display:grid;
+    grid-template-columns: 1fr 50px;
+    gap:6px;
+    margin-bottom:6px;
+    align-items:center;
+  }
+  .bm-block{
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 10px;
+    margin-bottom: 10px;
+    background: var(--bg);
+  }
+  .bm-block .bm-title{
+    font-size:11px; color: var(--muted); margin-bottom:8px;
+    text-transform:uppercase; letter-spacing:1px;
+  }
+  .group-editor{
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 14px;
+    background: var(--bg);
+  }
+  .group-editor-head{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom:12px;
+    flex-wrap: wrap;
+  }
+  .group-editor-head input{
+    flex:1; min-width:120px;
+    font-size:14px; font-weight:700;
+    padding:8px;
+  }
+
+  /* ===== ADMIN LOGIN ===== */
+  .login-box{
+    max-width: 340px;
+    margin: 0 auto;
+    text-align:center;
+  }
+  .login-box .lock{
+    width: 52px; height:52px;
+    margin: 0 auto 14px;
+    border-radius: 50%;
+    background: var(--panel-2);
+    border: 1px solid var(--line);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Russo One',sans-serif;
+    font-size: 20px;
+    color: var(--purple);
+  }
+
+  /* ===== PROFILE MODAL ===== */
+  .modal-overlay{
+    display:none;
+    position:fixed;
+    inset:0;
+    background: rgba(0,0,0,0.75);
+    backdrop-filter: blur(6px);
+    z-index:100;
+    align-items:center;
+    justify-content:center;
+    padding: 20px;
+  }
+  .modal-overlay.open{ display:flex; }
+  .modal-box{
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: 28px;
+    max-width: 420px;
+    width:100%;
+    position:relative;
+    box-shadow: 0 30px 60px -20px rgba(0,0,0,0.8);
+  }
+  .modal-close{
+    position:absolute;
+    top:16px; right:16px;
+    background:var(--bg);
+    border:1px solid var(--line);
+    color:var(--muted);
+    border-radius:8px;
+    width:32px;height:32px;
+    cursor:pointer;
+    font-size:16px;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .profile-avatar-wrap{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:12px;
+    margin-bottom:20px;
+  }
+  .profile-avatar-big{
+    width:90px;height:90px;border-radius:50%;
+    object-fit:cover;
+    border:3px solid var(--purple);
+    box-shadow: 0 0 20px -6px var(--purple);
+  }
+  .profile-avatar-placeholder{
+    width:90px;height:90px;border-radius:50%;
+    background: linear-gradient(135deg, var(--teal), var(--purple));
+    display:flex;align-items:center;justify-content:center;
+    font-size:28px;font-weight:800;color:#fff;
+    border:3px solid var(--purple);
+    box-shadow: 0 0 20px -6px var(--purple);
+  }
+  .penalty-badge{
+    display:inline-flex;align-items:center;gap:6px;
+    background: color-mix(in srgb, var(--danger) 15%, transparent);
+    border:1px solid color-mix(in srgb, var(--danger) 50%, transparent);
+    color:var(--danger);
+    font-size:12px;font-weight:700;
+    padding:5px 12px;border-radius:8px;
+    margin-top:8px;
+  }
+
+  /* ===== PLAYER CARD in team view ===== */
+  .player-card{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:12px 0;
+    border-bottom:1px solid var(--line);
+    cursor:pointer;
+    transition: background .15s;
+    border-radius:8px;
+  }
+  .player-card:last-child{ border-bottom:none; }
+  .player-card:hover{ background: color-mix(in srgb, var(--purple) 8%, transparent); padding-left:8px; }
+  .player-card-info{ flex:1; min-width:0; }
+  .player-card-name{ font-weight:700; font-size:14px; }
+  .player-card-sub{ font-size:11px; color:var(--muted); margin-top:2px; }
+  .player-avatar-img{
+    width:42px;height:42px;border-radius:50%;
+    object-fit:cover;border:2px solid var(--line);flex-shrink:0;
+  }
+  .player-avatar-circle{
+    width:42px;height:42px;border-radius:50%;
+    background: linear-gradient(135deg, var(--teal), var(--purple));
+    display:flex;align-items:center;justify-content:center;
+    font-size:14px;font-weight:800;color:#fff;
+    flex-shrink:0;
+    border:2px solid var(--line);
+  }
+
+  /* toggle */
+  .toggle-wrap{ display:flex;align-items:center;gap:8px; margin-top:6px; }
+  .toggle-wrap label{ margin:0; font-size:12px; color:var(--muted); cursor:pointer; }
+  input[type="checkbox"]{ width:auto; cursor:pointer; accent-color:var(--purple); }
+
+  textarea{
+    width:100%;
+    background:var(--bg);
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:11px 12px;
+    color:var(--text);
+    font-family:'Anuphan',sans-serif;
+    font-size:13px;
+    outline:none;
+    resize:vertical;
+    min-height:70px;
+    transition:border-color .2s;
+  }
+  textarea:focus{ border-color:var(--purple); }
+
+  .loading-spinner{
+    display:inline-block;
+    width:18px;height:18px;
+    border:2px solid var(--line);
+    border-top-color:var(--purple);
+    border-radius:50%;
+    animation: spin .7s linear infinite;
+  }
+  @keyframes spin{ to{ transform:rotate(360deg); } }
+
+  /* ===== TEAM LIST ===== */
+  .team-list-card{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    padding:14px 4px;
+    border-bottom:1px solid var(--line);
+    cursor:pointer;
+    transition: background .15s, padding-left .15s;
+    border-radius:8px;
+  }
+  .team-list-card:last-child{ border-bottom:none; }
+  .team-list-card:hover{ background: color-mix(in srgb, var(--teal) 8%, transparent); padding-left:10px; }
+  .team-list-logo{
+    width:48px;height:48px;border-radius:50%;
+    object-fit:cover;border:2px solid var(--line);flex-shrink:0;
+  }
+  .team-list-info{ flex:1; min-width:0; }
+  .team-list-name{ font-family:'Russo One',sans-serif; font-size:15px; letter-spacing:.5px; }
+  .team-list-sub{ font-size:11px; color:var(--muted); margin-top:3px; }
+  .team-rank-badge{
+    font-size:11px; font-weight:800;
+    background: var(--bg); border:1px solid var(--line);
+    color: var(--muted); padding:3px 9px; border-radius:6px;
+  }
+
+  /* Team detail view */
+  .team-detail-header{
+    display:flex; align-items:center; gap:16px; margin-bottom:6px;
+  }
+  .team-detail-logo{
+    width:64px;height:64px;border-radius:50%;
+    object-fit:cover;border:2px solid var(--gold);flex-shrink:0;
+  }
+  .back-link{
+    display:inline-flex; align-items:center; gap:6px;
+    color: var(--muted); font-size:12px; cursor:pointer;
+    margin-bottom:14px; font-weight:700;
+  }
+  .back-link:hover{ color: var(--text); }
+
+  /* ===== LEADERBOARD PODIUM ===== */
+  .podium{
+    display:flex;
+    align-items:flex-end;
+    justify-content:center;
+    gap:10px;
+    margin: 10px 0 24px;
+    padding: 0 4px;
+  }
+  .podium-slot{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    cursor:pointer;
+    flex:1;
+    min-width:0;
+    transition: transform .15s;
+  }
+  .podium-slot:hover{ transform: translateY(-3px); }
+  .podium-rank{
+    font-family:'Russo One',sans-serif;
+    color:#fff;
+    border-radius: 12px 12px 0 0;
+    width:100%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:22px;
+    margin-top:10px;
+  }
+  .podium-slot.rank-1 .podium-avatar-wrap{ width:84px; height:84px; }
+  .podium-slot.rank-2 .podium-avatar-wrap,
+  .podium-slot.rank-3 .podium-avatar-wrap{ width:60px; height:60px; }
+  .podium-avatar-wrap{
+    border-radius:50%;
+    overflow:hidden;
+    border:3px solid var(--line);
+    margin-bottom:8px;
+    flex-shrink:0;
+  }
+  .podium-slot.rank-1 .podium-avatar-wrap{ border-color: var(--gold); box-shadow: 0 0 22px -4px var(--gold); order:-1; }
+  .podium-slot.rank-2 .podium-avatar-wrap{ border-color: #c7c7d1; order:1; }
+  .podium-slot.rank-3 .podium-avatar-wrap{ border-color: #d98a4f; order:1; }
+  .podium-avatar-wrap img,
+  .podium-avatar-wrap .avatar{ width:100%; height:100%; border-radius:0; }
+  .podium-slot.rank-1{ order:2; }
+  .podium-slot.rank-2{ order:1; }
+  .podium-slot.rank-3{ order:3; }
+  .podium-rank.r1{ background: linear-gradient(135deg, var(--gold), #c79430); height:64px; font-size:26px; box-shadow:0 0 24px -6px var(--gold); }
+  .podium-rank.r2{ background: linear-gradient(135deg, #c7c7d1, #8d8d99); height:46px; }
+  .podium-rank.r3{ background: linear-gradient(135deg, #d98a4f, #a35a28); height:34px; }
+  .podium-name{
+    font-size:13px; font-weight:800; text-align:center;
+    margin-top:8px; max-width:100%;
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  }
+  .podium-score{ font-size:11px; color:var(--muted); margin-top:2px; }
+
+  .lb-row{
+    display:flex; align-items:center; gap:12px;
+    padding:11px 4px;
+    border-bottom:1px solid var(--line);
+    cursor:pointer;
+    transition: background .15s;
+    border-radius:8px;
+  }
+  .lb-row:last-child{ border-bottom:none; }
+  .lb-row:hover{ background: color-mix(in srgb, var(--purple) 8%, transparent); }
+  .lb-rank-num{
+    font-family:'Russo One',sans-serif;
+    font-size:16px; color:var(--muted);
+    width:28px; text-align:center; flex-shrink:0;
+  }
+  .lb-info{ flex:1; min-width:0; }
+  .lb-name{ font-weight:700; font-size:13px; }
+  .lb-record{ font-size:11px; color:var(--muted); margin-top:2px; }
+</style>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+</head>
+<body>
+
+<div id="app-loading" style="position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:200;flex-direction:column;gap:14px;transition:opacity .3s;">
+  <div class="loading-spinner" style="width:34px;height:34px;border-width:3px"></div>
+  <div style="color:var(--muted);font-size:13px;letter-spacing:1px">กำลังโหลดข้อมูล...</div>
+</div>
+
+<div id="save-indicator" style="position:fixed;bottom:16px;right:16px;background:var(--panel);border:1px solid var(--line);color:var(--muted);font-size:11px;padding:6px 12px;border-radius:999px;display:flex;align-items:center;gap:6px;opacity:0;transition:opacity .25s;z-index:150;pointer-events:none;">
+  <div class="loading-spinner" style="width:11px;height:11px;border-width:2px"></div>
+  <span>กำลังบันทึก...</span>
+</div>
+
+<header>
+  <h1 id="site-title">RoV ARENA</h1>
+  <p id="site-subtitle">ระบบลงทะเบียนและจัดสายการแข่งขัน</p>
+</header>
+
+<nav>
+  <button class="active" data-tab="register">ลงทะเบียน</button>
+  <button data-tab="myteam">ทีมของฉัน</button>
+  <button data-tab="teams">ทีมทั้งหมด</button>
+  <button data-tab="leaderboard">ลีดเดอร์บอร์ด</button>
+  <button data-tab="bracket">สายการแข่ง</button>
+  <button data-tab="admin">แอดมิน</button>
+</nav>
+
+<main>
+
+  <!-- ===== REGISTER ===== -->
+  <section id="register">
+    <div class="card">
+      <span class="pill" id="reg-pill">ขั้นตอนที่ 1</span>
+      <h2 id="reg-title">ลงทะเบียนเข้าร่วมแข่งขัน</h2>
+      <div class="sub" id="reg-sub">กรอกข้อมูลให้ครบทั้ง 3 ช่อง ระบบจะตรวจสอบและพาไปยังทีมของคุณโดยอัตโนมัติ</div>
+
+      <label id="reg-label-name">ชื่อ-นามสกุลจริง</label>
+      <input id="reg-name" type="text" placeholder="เช่น สมชาย ใจดี">
+
+      <label id="reg-label-gameid">ชื่อในเกม / ไอดีเกม</label>
+      <input id="reg-gameid" type="text" placeholder="เช่น ShadowBlade_TH">
+
+      <label id="reg-label-contact">เบอร์โทรติดต่อ</label>
+      <input id="reg-contact" type="text" placeholder="เช่น 081-234-5678">
+
+      <button class="btn" onclick="register()" id="reg-button">ลงทะเบียน</button>
+      <div class="error-text" id="reg-error"></div>
+    </div>
+
+    <div class="note" id="reg-note">
+      * แอดมินจะเป็นผู้กำหนดล่วงหน้าว่าชื่อใดอยู่ทีมไหน เมื่อผู้สมัครลงทะเบียนด้วยชื่อที่ตรงกัน ระบบจะจับเข้าทีมนั้นให้อัตโนมัติ
+    </div>
+  </section>
+
+  <!-- ===== MY TEAM ===== -->
+  <section id="myteam" style="display:none">
+    <div class="card" id="myteam-card"></div>
+
+    <!-- Profile edit card (visible to logged-in user) -->
+    <div class="card" id="myteam-profile-card" style="display:none">
+      <span class="pill">โปรไฟล์ของฉัน</span>
+      <h2>ปรับแต่งข้อมูลส่วนตัว</h2>
+      <div class="sub">เปลี่ยนรูปโปรไฟล์ ชื่อเล่น และคำแนะนำตัวได้ตามใจชอบ</div>
+
+      <div style="display:flex;align-items:center;gap:16px;margin-bottom:16px">
+        <div id="my-profile-preview-wrap">
+          <div class="profile-avatar-placeholder" id="my-profile-placeholder"></div>
+          <img id="my-profile-img" src="" alt="" style="display:none;width:90px;height:90px;border-radius:50%;object-fit:cover;border:3px solid var(--purple);">
+        </div>
+        <div style="flex:1">
+          <label>รูปโปรไฟล์</label>
+          <input id="my-profile-file" type="file" accept="image/*" style="font-size:12px">
+          <div class="error-text" id="my-profile-error"></div>
+        </div>
+      </div>
+
+      <label>ชื่อเล่น / Nickname (แสดงในการ์ด)</label>
+      <input id="my-nickname" type="text" placeholder="เช่น Shadow">
+
+      <label>แนะนำตัวสั้นๆ</label>
+      <textarea id="my-bio" placeholder="เช่น Main Jungle ชอบ gank ต้นเกม..."></textarea>
+
+      <button class="btn" onclick="saveMyProfile()">💾 บันทึกโปรไฟล์</button>
+      <div class="error-text" id="my-profile-save-error"></div>
+    </div>
+
+    <!-- Team logo (captain only) -->
+    <div class="card" id="myteam-logo-card" style="display:none">
+      <span class="pill captain-pill">👑 หัวหน้าทีม</span>
+      <h2>โลโก้ทีม</h2>
+      <div class="sub">เฉพาะหัวหน้าทีมเท่านั้นที่สามารถเปลี่ยนโลโก้ทีมได้</div>
+      <div style="display:flex;align-items:center;gap:14px;margin-top:10px">
+        <img id="myteam-logo-preview" src="" alt="logo" style="width:64px;height:64px;border-radius:50%;object-fit:cover;border:2px solid var(--gold);display:none">
+        <div id="myteam-logo-placeholder" class="avatar" style="width:64px;height:64px;font-size:18px;display:none"></div>
+        <input id="myteam-logo-input" type="file" accept="image/*" style="flex:1">
+      </div>
+      <button class="btn" onclick="uploadTeamLogo()">บันทึกโลโก้ทีม</button>
+      <div class="error-text" id="myteam-logo-error"></div>
+    </div>
+
+    <div class="card" id="myteam-match" style="display:none">
+      <h2>แมตช์ถัดไปของทีมคุณ</h2>
+      <div class="sub" id="mm-round"></div>
+      <div class="match" id="mm-match" style="max-width:300px"></div>
+    </div>
+  </section>
+
+  <!-- ===== ALL TEAMS ===== -->
+  <section id="teams" style="display:none">
+    <!-- List view -->
+    <div class="card" id="teams-list-view">
+      <span class="pill">ผู้เข้าแข่งขัน</span>
+      <h2>รายชื่อทีมทั้งหมด</h2>
+      <div class="sub">กดที่ทีมเพื่อดูโลโก้และสมาชิกในทีม</div>
+      <ul class="roster" id="teams-list"></ul>
+    </div>
+    <!-- Detail view -->
+    <div class="card" id="team-detail-view" style="display:none">
+      <div class="back-link" onclick="closeTeamDetail()">← กลับไปรายชื่อทีม</div>
+      <div class="team-detail-header">
+        <img id="team-detail-logo" class="team-detail-logo" style="display:none" alt="">
+        <div id="team-detail-logo-ph" class="avatar large" style="display:none"></div>
+        <div>
+          <div class="team-name" id="team-detail-name" style="margin:0"></div>
+          <div class="sub" id="team-detail-sub" style="margin:4px 0 0"></div>
+        </div>
+      </div>
+      <div style="margin-top:14px;font-size:13px;color:var(--muted);margin-bottom:4px;font-weight:700">สมาชิกในทีม <span style="color:var(--muted);font-weight:400">(กดชื่อเพื่อดูโปรไฟล์)</span></div>
+      <div id="team-detail-roster"></div>
+    </div>
+  </section>
+
+  <!-- ===== LEADERBOARD ===== -->
+  <section id="leaderboard" style="display:none">
+    <div class="card">
+      <span class="pill">อันดับทีม</span>
+      <h2>ลีดเดอร์บอร์ด</h2>
+      <div class="sub">อัปเดตอัตโนมัติทุกครั้งที่แอดมินกรอกผลการแข่งขัน</div>
+      <div class="podium" id="lb-podium"></div>
+      <div id="lb-list"></div>
+    </div>
+  </section>
+
+  <!-- ===== BRACKET ===== -->
+  <section id="bracket" style="display:none">
+    <div class="bracket-section-wrap">
+      <div class="group-tabs" id="group-tabs"></div>
+      <div class="bracket-card" id="bracket-main-card">
+        <h2 id="bracket-group-name">สาย A</h2>
+        <div class="sub">เลื่อนซ้าย-ขวาเพื่อดูรอบต่อไป | ลากได้ | เส้นแสดงเส้นทางสู่รอบถัดไป</div>
+        <div class="bracket-scroll" id="bracket-scroll">
+          <div class="rounds" id="bracket-rounds"></div>
+        </div>
+      </div>
+      <div class="note">
+        * เมื่อแอดมินกรอกผลของแมตช์ใดในแอดมินแพแนล ทีมที่ชนะ (สีทอง) จะปรากฏในรอบถัดไปโดยอัตโนมัติ
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== ADMIN ===== -->
+  <section id="admin" style="display:none">
+
+    <div class="card login-box" id="admin-login">
+      <div class="lock">🔒</div>
+      <span class="pill">เฉพาะแอดมิน</span>
+      <h2>เข้าสู่ระบบแอดมิน</h2>
+      <div class="sub">กรอกรหัสผ่านเพื่อแก้ไขข้อมูลทั้งหมดของเว็บไซต์</div>
+      <input id="admin-pass" type="password" placeholder="รหัสผ่านแอดมิน">
+      <button class="btn" onclick="adminLogin()">เข้าสู่ระบบ</button>
+      <div class="error-text" id="admin-login-error"></div>
+    </div>
+
+    <div id="admin-panel" style="display:none">
+
+      <!-- Settings -->
+      <div class="card">
+        <span class="pill">ตั้งค่าเว็บไซต์</span>
+        <h2>หัวข้อและสีของธีม</h2>
+        <div class="sub">ปรับชื่อเว็บ คำอธิบาย และโทนสีหลักของเว็บไซต์</div>
+
+        <label>ชื่อเว็บไซต์ (หัวข้อบนสุด)</label>
+        <input id="set-title" type="text">
+        <label>คำอธิบายใต้หัวข้อ</label>
+        <input id="set-subtitle" type="text">
+        <h3>ข้อความหน้าลงทะเบียน</h3>
+        <label>ป้ายขั้นตอน</label>
+        <input id="set-reg-pill" type="text">
+        <label>หัวข้อ</label>
+        <input id="set-reg-title" type="text">
+        <label>คำอธิบาย</label>
+        <input id="set-reg-sub" type="text">
+        <label>ชื่อช่อง: ชื่อ-นามสกุล</label>
+        <input id="set-reg-label-name" type="text">
+        <label>ชื่อช่อง: ไอดีเกม</label>
+        <input id="set-reg-label-gameid" type="text">
+        <label>ชื่อช่อง: เบอร์โทร</label>
+        <input id="set-reg-label-contact" type="text">
+        <label>ข้อความปุ่ม</label>
+        <input id="set-reg-button" type="text">
+        <label>ข้อความหมายเหตุด้านล่าง</label>
+        <input id="set-reg-note" type="text">
+
+        <button class="btn" onclick="saveSettings()">บันทึกการตั้งค่า</button>
+      </div>
+
+      <!-- Roster management -->
+      <div class="card">
+        <span class="pill">จัดการผู้เล่นและทีม</span>
+        <h2>รายชื่อผู้เข้าแข่งขัน</h2>
+        <div class="sub">กำหนดชื่อ ตำแหน่ง ทีม และสถานะ (หัวหน้า/สมาชิก) ของผู้เล่นแต่ละคน</div>
+        <div class="admin-head">
+          <span>ชื่อ-นามสกุล</span>
+          <span>ตำแหน่ง</span>
+          <span>ทีม</span>
+          <span>บทบาท</span>
+          <span></span>
+        </div>
+        <div id="admin-list"></div>
+        <button class="btn secondary" onclick="addRosterRow()">+ เพิ่มผู้เล่น</button>
+      </div>
+
+      <!-- Team summary -->
+      <div class="card">
+        <h2>สรุปทีมทั้งหมด</h2>
+        <ul class="roster" id="team-summary"></ul>
+      </div>
+
+      <!-- Penalty management -->
+      <div class="card">
+        <span class="pill">ระบบโทษ</span>
+        <h2>ปรับแพ้ / ยกเลิกโทษ</h2>
+        <div class="sub">ใช้ในกรณีผู้เล่นอัปโหลดภาพไม่เหมาะสม หรือละเมิดกติกา</div>
+        <div id="penalty-list"></div>
+      </div>
+
+      <!-- Multi-group bracket management -->
+      <div class="card">
+        <span class="pill">จัดการสายการแข่ง</span>
+        <h2>สาย (Groups) ทั้งหมด</h2>
+        <div class="sub">เพิ่ม/ลบสาย กำหนดจำนวนทีมในแต่ละรอบ แก้ชื่อและผลการแข่ง</div>
+        <button class="btn secondary" style="margin-top:0;margin-bottom:14px" onclick="addGroup()">+ เพิ่มสายการแข่ง</button>
+        <div id="groups-admin"></div>
+      </div>
+
+      <button class="btn logout" onclick="adminLogout()">ออกจากระบบแอดมิน</button>
+    </div>
+
+  </section>
+
+</main>
+
+<!-- Profile view modal -->
+<div class="modal-overlay" id="profile-modal">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeProfileModal()">✕</button>
+    <div class="profile-avatar-wrap">
+      <img id="modal-avatar-img" src="" alt="" style="display:none" class="profile-avatar-big">
+      <div id="modal-avatar-placeholder" class="profile-avatar-placeholder"></div>
+      <div>
+        <div style="font-family:'Russo One',sans-serif;font-size:20px;text-align:center" id="modal-name"></div>
+        <div style="font-size:12px;color:var(--muted);text-align:center;margin-top:4px" id="modal-gameid"></div>
+        <div id="modal-captain-tag" style="text-align:center;margin-top:6px"></div>
+        <div id="modal-penalty-badge" style="text-align:center;margin-top:6px"></div>
+      </div>
+    </div>
+    <div style="font-size:13px;color:var(--muted);background:var(--bg);border-radius:10px;padding:12px 14px;line-height:1.7" id="modal-bio"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px;font-size:12px">
+      <div style="background:var(--bg);border-radius:8px;padding:10px">
+        <div style="color:var(--muted);margin-bottom:3px">ทีม</div>
+        <div style="font-weight:700" id="modal-team"></div>
+      </div>
+      <div style="background:var(--bg);border-radius:8px;padding:10px">
+        <div style="color:var(--muted);margin-bottom:3px">ตำแหน่ง</div>
+        <div style="font-weight:700" id="modal-role"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ================================================================
+   FIREBASE
+================================================================ */
+const firebaseConfig = {
+  apiKey: "AIzaSyCf_t5PkjjekMcuIDdVjYteMDNvI7mW3Q8",
+  authDomain: "esport-rov-laemsing.firebaseapp.com",
+  projectId: "esport-rov-laemsing",
+  storageBucket: "esport-rov-laemsing.firebasestorage.app",
+  messagingSenderId: "418677100453",
+  appId: "1:418677100453:web:98fe70abe1f9973956224c",
+  measurementId: "G-H0R0FFX60Q"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+const DOC_REF = db.collection('rov-arena').doc('data');
+
+/* ================================================================
+   STATE
+================================================================ */
+let settings = {
+  title: 'RoV ARENA',
+  subtitle: 'ระบบลงทะเบียนและจัดสายการแข่งขัน',
+  colGold: '#f3c34d', colPurple: '#8b5cf6', colTeal: '#34d8c4', colText: '#e8e6f0',
+  regPill: 'ขั้นตอนที่ 1',
+  regTitle: 'ลงทะเบียนเข้าร่วมแข่งขัน',
+  regSub: 'กรอกข้อมูลให้ครบทั้ง 3 ช่อง ระบบจะตรวจสอบและพาไปยังทีมของคุณโดยอัตโนมัติ',
+  regLabelName: 'ชื่อ-นามสกุลจริง',
+  regLabelGameid: 'ชื่อในเกม / ไอดีเกม',
+  regLabelContact: 'เบอร์โทรติดต่อ',
+  regButton: 'ลงทะเบียน',
+  regNote: '* แอดมินจะเป็นผู้กำหนดล่วงหน้าว่าชื่อใดอยู่ทีมไหน เมื่อผู้สมัครลงทะเบียนด้วยชื่อที่ตรงกัน ระบบจะจับเข้าทีมนั้นให้อัตโนมัติ',
+};
+
+// roster: { name, role, team, isCaptain }
+let roster = [
+  { name:'สมชาย ใจดี',    role:'Mid Lane', team:'ดราก้อนสไตรค์', isCaptain:true  },
+  { name:'ปกรณ์ ฟ้าใส',   role:'Jungle',   team:'ดราก้อนสไตรค์', isCaptain:false },
+  { name:'นรินทร์ มากมี', role:'Tank',     team:'ดราก้อนสไตรค์', isCaptain:false },
+  { name:'จิราพร แจ่มจรัส',role:'Support', team:'ดราก้อนสไตรค์', isCaptain:false },
+  { name:'กิตติ คงทน',    role:'Carry',    team:'ดราก้อนสไตรค์', isCaptain:false },
+  { name:'วีระ ไฟกล้า',   role:'Mid Lane', team:'ไฟอนันต์',       isCaptain:true  },
+  { name:'อรุณ เร่งเร้า', role:'Jungle',   team:'ไฟอนันต์',       isCaptain:false },
+  { name:'ธนพล ป้องกัน',  role:'Tank',     team:'ไฟอนันต์',       isCaptain:false },
+  { name:'สุภาวดี เงียบงัน',role:'Support',team:'ไฟอนันต์',       isCaptain:false },
+  { name:'ชัยวัฒน์ ยิงไกล',role:'Carry',  team:'ไฟอนันต์',       isCaptain:false },
+];
+
+// registeredUsers: normalized name -> { name, gameid, contact, team, role, isCaptain, nickname, bio, avatar, penalty }
+let registeredUsers = {};
+
+let teamLogos = {};   // teamName -> dataURL
+let currentUser = null;
+let isAdmin = false;
+let activeGroupIdx = 0;
+
+// groups: [ { name, rounds:[ { label, matches:[{a,b,scoreA,scoreB}] } ] } ]
+let groups = [
+  {
+    name: 'สาย A',
+    rounds: [
+      { label:'รอบ 1', matches:[
+        { a:'ดราก้อนสไตรค์', b:'ไฟอนันต์', scoreA:2, scoreB:0 },
+        { a:'พายุเหนือ', b:'ปีกเงียบ', scoreA:2, scoreB:1 },
+        { a:'หมาป่าเที่ยงคืน', b:'นักรบสายลม', scoreA:null, scoreB:null },
+        { a:'อัศวินรุ้ง', b:'จอมเวทดับดาว', scoreA:null, scoreB:null },
+      ]},
+      { label:'รอบรองชนะเลิศ', matches:[
+        { a:null, b:null, scoreA:null, scoreB:null },
+        { a:null, b:null, scoreA:null, scoreB:null },
+      ]},
+      { label:'รอบชิงชนะเลิศ', matches:[
+        { a:null, b:null, scoreA:null, scoreB:null },
+      ]},
+    ]
+  },
+];
+
+/* ================================================================
+   FIREBASE PERSISTENCE
+================================================================ */
+let saveTimer = null;
+function showSaveIndicator(show){
+  const el = document.getElementById('save-indicator');
+  if(!el) return;
+  el.style.opacity = show ? '1' : '0';
+}
+function saveAppData(immediate){
+  if(saveTimer) clearTimeout(saveTimer);
+  const doSave = ()=>{
+    showSaveIndicator(true);
+    DOC_REF.set({ settings, roster, teamLogos, groups, registeredUsers })
+      .catch(e=>console.error('save failed', e))
+      .finally(()=>{ setTimeout(()=>showSaveIndicator(false), 300); });
+  };
+  if(immediate){ doSave(); return; }
+  saveTimer = setTimeout(doSave, 120);
+}
+
+async function loadAppData(){
+  try{
+    const snap = await DOC_REF.get();
+    if(snap.exists){
+      const d = snap.data();
+      if(d.settings) Object.assign(settings, d.settings);
+      if(d.roster) roster = d.roster;
+      if(d.teamLogos) teamLogos = d.teamLogos;
+      if(d.groups) groups = d.groups;
+      if(d.registeredUsers) registeredUsers = d.registeredUsers;
+    }
+  }catch(e){ console.error('load failed', e); }
+
+  applySettings();
+
+  try{
+    const myName = localStorage.getItem('rov-arena-myname');
+    if(myName && registeredUsers[normalize(myName)]){
+      currentUser = registeredUsers[normalize(myName)];
+    }
+  }catch(e){}
+
+  renderMyTeam();
+  renderGroupTabs();
+  drawGroupBracket(activeGroupIdx);
+
+  const loadingEl = document.getElementById('app-loading');
+  if(loadingEl){
+    loadingEl.style.opacity='0';
+    setTimeout(()=>{ loadingEl.style.display='none'; }, 300);
+  }
+
+  DOC_REF.onSnapshot(snap=>{
+    if(!snap.exists) return;
+    const d = snap.data();
+    if(d.settings) Object.assign(settings, d.settings);
+    if(d.roster) roster = d.roster;
+    if(d.teamLogos) teamLogos = d.teamLogos;
+    if(d.groups) groups = d.groups;
+    if(d.registeredUsers) registeredUsers = d.registeredUsers;
+    applySettings();
+    renderMyTeam();
+    renderGroupTabs();
+    drawGroupBracket(activeGroupIdx);
+    if(isAdmin) renderAdminAll();
+    if(document.getElementById('teams').style.display!=='none'){
+      renderTeamsList();
+    }
+    if(document.getElementById('leaderboard').style.display!=='none') renderLeaderboard();
+  });
+}
+
+/* ================================================================
+   TABS
+================================================================ */
+function attachTilt(card){
+  card.addEventListener('mousemove', e=>{
+    const r = card.getBoundingClientRect();
+    const x = (e.clientX - r.left)/r.width - 0.5;
+    const y = (e.clientY - r.top)/r.height - 0.5;
+    card.style.transform = `rotateY(${x*6}deg) rotateX(${-y*6}deg) translateZ(4px)`;
+  });
+  card.addEventListener('mouseleave', ()=>{ card.style.transform=''; });
+}
+document.querySelectorAll('.card').forEach(attachTilt);
+
+const navTabs = document.querySelectorAll('nav button');
+const sections = {
+  register:    document.getElementById('register'),
+  myteam:      document.getElementById('myteam'),
+  teams:       document.getElementById('teams'),
+  leaderboard: document.getElementById('leaderboard'),
+  bracket:     document.getElementById('bracket'),
+  admin:       document.getElementById('admin'),
+};
+navTabs.forEach(btn => btn.addEventListener('click', ()=>{
+  navTabs.forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  Object.values(sections).forEach(s=>s.style.display='none');
+  sections[btn.dataset.tab].style.display='block';
+  if(btn.dataset.tab==='bracket'){ renderGroupTabs(); drawGroupBracket(activeGroupIdx); }
+  if(btn.dataset.tab==='admin' && isAdmin) renderAdminAll();
+  if(btn.dataset.tab==='teams'){ closeTeamDetail(); renderTeamsList(); }
+  if(btn.dataset.tab==='leaderboard'){ renderLeaderboard(); }
+}));
+
+/* ================================================================
+   SETTINGS
+================================================================ */
+function applySettings(){
+  document.getElementById('site-title').textContent = settings.title;
+  document.getElementById('site-subtitle').textContent = settings.subtitle;
+  const root = document.documentElement.style;
+  root.setProperty('--gold',   settings.colGold);
+  root.setProperty('--purple', settings.colPurple);
+  root.setProperty('--teal',   settings.colTeal);
+  root.setProperty('--text',   settings.colText);
+  document.getElementById('reg-pill').textContent        = settings.regPill;
+  document.getElementById('reg-title').textContent       = settings.regTitle;
+  document.getElementById('reg-sub').textContent         = settings.regSub;
+  document.getElementById('reg-label-name').textContent  = settings.regLabelName;
+  document.getElementById('reg-label-gameid').textContent= settings.regLabelGameid;
+  document.getElementById('reg-label-contact').textContent=settings.regLabelContact;
+  document.getElementById('reg-button').textContent      = settings.regButton;
+  document.getElementById('reg-note').textContent        = settings.regNote;
+}
+applySettings();
+
+function loadSettingsToForm(){
+  document.getElementById('set-title').value          = settings.title;
+  document.getElementById('set-subtitle').value       = settings.subtitle;
+  document.getElementById('set-reg-pill').value       = settings.regPill;
+  document.getElementById('set-reg-title').value      = settings.regTitle;
+  document.getElementById('set-reg-sub').value        = settings.regSub;
+  document.getElementById('set-reg-label-name').value = settings.regLabelName;
+  document.getElementById('set-reg-label-gameid').value=settings.regLabelGameid;
+  document.getElementById('set-reg-label-contact').value=settings.regLabelContact;
+  document.getElementById('set-reg-button').value     = settings.regButton;
+  document.getElementById('set-reg-note').value       = settings.regNote;
+  document.getElementById('col-gold').value           = settings.colGold;
+  document.getElementById('col-purple').value         = settings.colPurple;
+  document.getElementById('col-teal').value           = settings.colTeal;
+  document.getElementById('col-text').value           = settings.colText;
+}
+
+function saveSettings(){
+  settings.title          = document.getElementById('set-title').value || settings.title;
+  settings.subtitle       = document.getElementById('set-subtitle').value;
+  settings.regPill        = document.getElementById('set-reg-pill').value;
+  settings.regTitle       = document.getElementById('set-reg-title').value;
+  settings.regSub         = document.getElementById('set-reg-sub').value;
+  settings.regLabelName   = document.getElementById('set-reg-label-name').value;
+  settings.regLabelGameid = document.getElementById('set-reg-label-gameid').value;
+  settings.regLabelContact= document.getElementById('set-reg-label-contact').value;
+  settings.regButton      = document.getElementById('set-reg-button').value;
+  settings.regNote        = document.getElementById('set-reg-note').value;
+  settings.colGold        = document.getElementById('col-gold').value;
+  settings.colPurple      = document.getElementById('col-purple').value;
+  settings.colTeal        = document.getElementById('col-teal').value;
+  settings.colText        = document.getElementById('col-text').value;
+  applySettings();
+  saveAppData();
+}
+
+/* ================================================================
+   ADMIN AUTH
+================================================================ */
+const ADMIN_PASSWORD = 'Watcharakorn';
+
+function adminLogin(){
+  const val = document.getElementById('admin-pass').value;
+  const err = document.getElementById('admin-login-error');
+  if(val === ADMIN_PASSWORD){
+    isAdmin = true;
+    document.getElementById('admin-login').style.display='none';
+    document.getElementById('admin-panel').style.display='block';
+    document.querySelectorAll('#admin-panel .card').forEach(attachTilt);
+    renderAdminAll();
+  } else {
+    err.style.display='block';
+    err.textContent='รหัสผ่านไม่ถูกต้อง';
+  }
+}
+function adminLogout(){
+  isAdmin=false;
+  document.getElementById('admin-pass').value='';
+  document.getElementById('admin-login-error').style.display='none';
+  document.getElementById('admin-login').style.display='block';
+  document.getElementById('admin-panel').style.display='none';
+}
+function renderAdminAll(){
+  loadSettingsToForm();
+  renderAdmin();
+  renderGroupsAdmin();
+  renderPenaltyAdmin();
+}
+
+/* ================================================================
+   HELPERS
+================================================================ */
+function normalize(s){ return s.replace(/\s+/g,'').toLowerCase(); }
+function initials(name){
+  const p = name.split(' ');
+  return ((p[0]?.[0]||'')+(p[1]?.[0]||'')).toUpperCase();
+}
+
+/* ================================================================
+   REGISTER
+================================================================ */
+function register(){
+  const name    = document.getElementById('reg-name').value.trim();
+  const gameid  = document.getElementById('reg-gameid').value.trim();
+  const contact = document.getElementById('reg-contact').value.trim();
+  const err     = document.getElementById('reg-error');
+  if(!name||!gameid||!contact){
+    err.style.display='block';
+    err.textContent='กรุณากรอกข้อมูลให้ครบทั้ง 3 ช่อง';
+    return;
+  }
+  const match = roster.find(p=>normalize(p.name)===normalize(name));
+  if(!match){
+    err.style.display='block';
+    err.textContent='ไม่พบชื่อนี้ในรายชื่อผู้เข้าแข่งขัน กรุณาตรวจสอบการสะกด หรือติดต่อแอดมิน';
+    return;
+  }
+  err.style.display='none';
+  const existing = registeredUsers[normalize(name)] || {};
+  currentUser = {
+    name, gameid, contact,
+    team: match.team, role: match.role,
+    isCaptain: match.isCaptain || false,
+    nickname: existing.nickname || '',
+    bio:      existing.bio      || '',
+    avatar:   existing.avatar   || '',
+    penalty:  existing.penalty  || false,
+  };
+  registeredUsers[normalize(name)] = currentUser;
+  try{ localStorage.setItem('rov-arena-myname', name); }catch(e){}
+  saveAppData();
+  renderMyTeam();
+  document.querySelector('nav button[data-tab="myteam"]').click();
+}
+
+/* ================================================================
+   MY TEAM
+================================================================ */
+function renderMyTeam(){
+  const card     = document.getElementById('myteam-card');
+  const logoCard = document.getElementById('myteam-logo-card');
+  const profCard = document.getElementById('myteam-profile-card');
+
+  if(!currentUser){
+    card.innerHTML=`
+      <span class="pill">ยังไม่ได้ลงทะเบียน</span>
+      <h2>ไม่มีข้อมูลทีม</h2>
+      <div class="sub">กรุณาลงทะเบียนในแท็บ "ลงทะเบียน" ก่อน</div>`;
+    document.getElementById('myteam-match').style.display='none';
+    logoCard.style.display='none';
+    profCard.style.display='none';
+    return;
+  }
+
+  // sync from roster (admin might have changed captain status, team, or removed the player)
+  const rEntry = roster.find(p=>normalize(p.name)===normalize(currentUser.name));
+  if(!rEntry){
+    // player no longer exists in roster -> log out of "my team"
+    currentUser = null;
+    try{ localStorage.removeItem('rov-arena-myname'); }catch(e){}
+    renderMyTeam();
+    return;
+  }
+  currentUser.team      = rEntry.team;
+  currentUser.role      = rEntry.role;
+  currentUser.isCaptain = rEntry.isCaptain || false;
+
+  // sync penalty
+  if(registeredUsers[normalize(currentUser.name)]){
+    currentUser.penalty = registeredUsers[normalize(currentUser.name)].penalty || false;
+  }
+
+  // if admin cleared this player's team, show a friendly "no team yet" state
+  if(!currentUser.team || !currentUser.team.trim()){
+    card.innerHTML=`
+      <span class="pill">รอการจัดทีม</span>
+      <h2>ยังไม่ได้ถูกจัดเข้าทีม</h2>
+      <div class="sub">แอดมินยังไม่ได้กำหนดทีมให้คุณ กรุณารอแอดมินอัปเดต หรือติดต่อแอดมิน</div>`;
+    document.getElementById('myteam-match').style.display='none';
+    logoCard.style.display='none';
+    profCard.style.display='none';
+    return;
+  }
+
+  profCard.style.display='block';
+  // fill profile form
+  document.getElementById('my-nickname').value = currentUser.nickname || '';
+  document.getElementById('my-bio').value      = currentUser.bio      || '';
+  const profImg = document.getElementById('my-profile-img');
+  const profPh  = document.getElementById('my-profile-placeholder');
+  if(currentUser.avatar){
+    profImg.src=currentUser.avatar; profImg.style.display='block'; profPh.style.display='none';
+  } else {
+    profImg.style.display='none'; profPh.style.display='flex';
+    profPh.textContent = initials(currentUser.name);
+  }
+
+  // captain can change logo
+  if(currentUser.isCaptain){
+    logoCard.style.display='block';
+    updateLogoPreview();
+  } else {
+    logoCard.style.display='none';
+  }
+
+  // Team card
+  const teammates = roster.filter(p=>p.team===currentUser.team);
+  const logo = teamLogos[currentUser.team];
+  const logoHtml = logo
+    ? `<img src="${logo}" alt="logo" style="width:52px;height:52px;border-radius:50%;object-fit:cover;border:2px solid var(--gold);float:right;margin-top:-4px">`
+    : '';
+
+  let penaltyHtml = currentUser.penalty
+    ? `<div class="penalty-badge">⚠️ บัญชีนี้ถูกปรับแพ้ (ติดต่อแอดมิน)</div>` : '';
+
+  let captainBadge = currentUser.isCaptain
+    ? `<span class="captain-tag">👑 หัวหน้าทีม</span> ` : '';
+
+  let html = `
+    <span class="pill">ทีมของคุณ</span>
+    <h2>ผลการจับทีม</h2>
+    ${logoHtml}
+    ${penaltyHtml}
+    <div class="team-name">${currentUser.team}</div>
+    <div class="sub">${captainBadge}ไอดีเกม: ${currentUser.gameid} • ตำแหน่ง: ${currentUser.role}</div>
+    <div style="margin-top:14px;font-size:13px;color:var(--muted);margin-bottom:4px;font-weight:700">สมาชิกในทีม <span style="color:var(--muted);font-weight:400">(กดชื่อเพื่อดูโปรไฟล์)</span></div>
+  `;
+
+  teammates.forEach(p=>{
+    const isYou  = normalize(p.name)===normalize(currentUser.name);
+    const ru     = registeredUsers[normalize(p.name)] || {};
+    const displayName = ru.nickname ? `${ru.nickname} <span style="color:var(--muted);font-size:11px">(${p.name})</span>` : p.name;
+    const avatarHtml  = ru.avatar
+      ? `<img src="${ru.avatar}" class="player-avatar-img" alt="">`
+      : `<div class="player-avatar-circle">${initials(p.name)}</div>`;
+    const captTag = p.isCaptain ? `<span class="captain-tag">👑</span>` : '';
+    const youTag  = isYou ? `<span class="you-tag">(คุณ)</span>` : '';
+    html += `
+      <div class="player-card" onclick="openProfileModal('${normalize(p.name)}')">
+        ${avatarHtml}
+        <div class="player-card-info">
+          <div class="player-card-name">${captTag} ${displayName} ${youTag}</div>
+          <div class="player-card-sub">${p.role}</div>
+        </div>
+      </div>`;
+  });
+
+  card.innerHTML = html;
+
+  // next match
+  const matchInfo = findTeamMatch(currentUser.team);
+  const mmCard    = document.getElementById('myteam-match');
+  if(matchInfo){
+    mmCard.style.display='block';
+    document.getElementById('mm-round').textContent = matchInfo.roundLabel+' • '+matchInfo.groupName;
+    document.getElementById('mm-match').innerHTML   = matchSlotsHTML(matchInfo.match);
+  } else {
+    mmCard.style.display='none';
+  }
+}
+
+/* ===== Profile edit ===== */
+function saveMyProfile(){
+  if(!currentUser) return;
+  const err = document.getElementById('my-profile-save-error');
+  const nickname = document.getElementById('my-nickname').value.trim();
+  const bio      = document.getElementById('my-bio').value.trim();
+  const file     = document.getElementById('my-profile-file').files?.[0];
+
+  if(file){
+    if(!file.type.startsWith('image/')){
+      err.style.display='block'; err.textContent='กรุณาเลือกไฟล์รูปภาพ'; return;
+    }
+    const reader = new FileReader();
+    reader.onload = e=>{
+      const img = new Image();
+      img.onload = ()=>{
+        const size=128;
+        const c=document.createElement('canvas'); c.width=c.height=size;
+        const ctx=c.getContext('2d');
+        const scale=Math.max(size/img.width,size/img.height);
+        const w=img.width*scale, h=img.height*scale;
+        ctx.drawImage(img,(size-w)/2,(size-h)/2,w,h);
+        const dataUrl=c.toDataURL('image/jpeg',0.8);
+        // Store and save
+        currentUser.nickname = nickname;
+        currentUser.bio      = bio;
+        currentUser.avatar   = dataUrl;
+        registeredUsers[normalize(currentUser.name)] = {...currentUser};
+        saveAppData();
+        renderMyTeam();
+        err.style.display='none';
+      };
+      img.src=e.target.result;
+    };
+    reader.readAsDataURL(file);
+  } else {
+    currentUser.nickname = nickname;
+    currentUser.bio      = bio;
+    registeredUsers[normalize(currentUser.name)] = {...currentUser};
+    saveAppData();
+    renderMyTeam();
+    err.style.display='none';
+  }
+}
+
+/* ===== Team logo (captain only) ===== */
+function updateLogoPreview(){
+  const img = document.getElementById('myteam-logo-preview');
+  const ph  = document.getElementById('myteam-logo-placeholder');
+  const logo = currentUser ? teamLogos[currentUser.team] : null;
+  if(logo){ img.src=logo; img.style.display='block'; ph.style.display='none'; }
+  else {    img.style.display='none'; ph.style.display='flex';
+    ph.textContent = currentUser?initials(currentUser.team):''; }
+}
+
+function uploadTeamLogo(){
+  if(!currentUser||!currentUser.isCaptain) return;
+  const input = document.getElementById('myteam-logo-input');
+  const err   = document.getElementById('myteam-logo-error');
+  err.style.display='none';
+  const file = input.files?.[0];
+  if(!file){ err.style.display='block'; err.textContent='กรุณาเลือกไฟล์รูปภาพ'; return; }
+  if(!file.type.startsWith('image/')){ err.style.display='block'; err.textContent='กรุณาเลือกไฟล์รูปภาพเท่านั้น'; return; }
+  const reader=new FileReader();
+  reader.onload=e=>{
+    const img=new Image();
+    img.onload=()=>{
+      const size=128,c=document.createElement('canvas');
+      c.width=c.height=size;
+      const ctx=c.getContext('2d');
+      const scale=Math.max(size/img.width,size/img.height);
+      const w=img.width*scale,h=img.height*scale;
+      ctx.drawImage(img,(size-w)/2,(size-h)/2,w,h);
+      teamLogos[currentUser.team]=c.toDataURL('image/jpeg',0.8);
+      updateLogoPreview();
+      renderMyTeam();
+      if(isAdmin) renderAdmin();
+      saveAppData();
+    };
+    img.src=e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+/* ===== Profile Modal ===== */
+function openProfileModal(normName){
+  const ru = registeredUsers[normName];
+  const rp = roster.find(p=>normalize(p.name)===normName) || {};
+  const modal = document.getElementById('profile-modal');
+
+  const avatarImg = document.getElementById('modal-avatar-img');
+  const avatarPh  = document.getElementById('modal-avatar-placeholder');
+  if(ru&&ru.avatar){
+    avatarImg.src=ru.avatar; avatarImg.style.display='block'; avatarPh.style.display='none';
+  } else {
+    avatarImg.style.display='none'; avatarPh.style.display='flex';
+    avatarPh.textContent = initials(rp.name||'?');
+  }
+
+  const displayName = (ru&&ru.nickname) ? ru.nickname : (rp.name||'ไม่ระบุ');
+  document.getElementById('modal-name').textContent    = displayName;
+  document.getElementById('modal-gameid').textContent  = ru ? ru.gameid : '';
+  document.getElementById('modal-team').textContent    = rp.team||'-';
+  document.getElementById('modal-role').textContent    = rp.role||'-';
+  document.getElementById('modal-bio').textContent     = (ru&&ru.bio) ? ru.bio : 'ยังไม่มีคำแนะนำตัว';
+
+  document.getElementById('modal-captain-tag').innerHTML = rp.isCaptain
+    ? `<span class="captain-tag">👑 หัวหน้าทีม</span>` : '';
+
+  document.getElementById('modal-penalty-badge').innerHTML = (ru&&ru.penalty)
+    ? `<div class="penalty-badge">⚠️ ถูกปรับแพ้</div>` : '';
+
+  modal.classList.add('open');
+}
+function closeProfileModal(){ document.getElementById('profile-modal').classList.remove('open'); }
+document.getElementById('profile-modal').addEventListener('click', e=>{
+  if(e.target===document.getElementById('profile-modal')) closeProfileModal();
+});
+
+/* ================================================================
+   BRACKET — MULTI-GROUP
+================================================================ */
+function renderGroupTabs(){
+  const wrap = document.getElementById('group-tabs');
+  wrap.innerHTML='';
+  groups.forEach((g,i)=>{
+    const btn=document.createElement('button');
+    btn.className='group-tab'+(i===activeGroupIdx?' active':'');
+    btn.textContent=g.name;
+    btn.onclick=()=>{ activeGroupIdx=i; renderGroupTabs(); drawGroupBracket(i); };
+    wrap.appendChild(btn);
+  });
+}
+
+function winnerOf(match){
+  if(match.scoreA===null||match.scoreB===null||match.scoreA===''||match.scoreB==='') return null;
+  if(Number(match.scoreA)===Number(match.scoreB)) return null;
+  return Number(match.scoreA)>Number(match.scoreB)?match.a:match.b;
+}
+
+function propagateGroup(g){
+  for(let r=0;r<g.rounds.length-1;r++){
+    const cur  = g.rounds[r].matches;
+    const next = g.rounds[r+1].matches;
+    for(let i=0;i<cur.length;i++){
+      const w=winnerOf(cur[i]);
+      const nm=next[Math.floor(i/2)];
+      if(!nm) continue;
+      const key=i%2===0?'a':'b';
+      nm[key]=w;
+    }
+  }
+}
+
+function matchSlotsHTML(m){
+  const w=winnerOf(m);
+  const aWin=w&&w===m.a, bWin=w&&w===m.b;
+  const aLose=w&&!aWin&&m.a, bLose=w&&!bWin&&m.b;
+  const aTxt=m.a||'รอผล', bTxt=m.b||'รอผล';
+  return `
+    <div class="slot ${aWin?'win':''} ${aLose?'lose':''} ${!m.a?'tbd':''}"><span>${aTxt}</span><span class="score">${m.scoreA??'-'}</span></div>
+    <div class="slot ${bWin?'win':''} ${bLose?'lose':''} ${!m.b?'tbd':''}"><span>${bTxt}</span><span class="score">${m.scoreB??'-'}</span></div>`;
+}
+
+function drawGroupBracket(gIdx){
+  const g = groups[gIdx];
+  if(!g) return;
+  propagateGroup(g);
+  document.getElementById('bracket-group-name').textContent = g.name;
+  const container = document.getElementById('bracket-rounds');
+  container.innerHTML='';
+
+  g.rounds.forEach((round,rIdx)=>{
+    const roundEl=document.createElement('div');
+    roundEl.className='round';
+
+    const title=document.createElement('div');
+    title.className='round-title';
+    title.textContent=round.label;
+    roundEl.appendChild(title);
+
+    round.matches.forEach(m=>{
+      const el=document.createElement('div');
+      el.className='match';
+      el.innerHTML=matchSlotsHTML(m);
+      roundEl.appendChild(el);
+    });
+
+    if(rIdx<g.rounds.length-1){
+      const conn=document.createElement('div');
+      conn.className='connectors';
+      const n=round.matches.length;
+      let svg=`<svg viewBox="0 0 32 100" preserveAspectRatio="none">`;
+      for(let i=0;i<n;i+=2){
+        const yTop=(i/n)*100+(100/n)/2;
+        const yBot=((i+1)/n)*100+(100/n)/2;
+        const yMid=(yTop+yBot)/2;
+        const litTop=winnerOf(round.matches[i])?'lit':'';
+        const litBot=(round.matches[i+1]&&winnerOf(round.matches[i+1]))?'lit':'';
+        svg+=`<path class="${litTop}" d="M0,${yTop} H16 V${yMid}"/>`;
+        if(round.matches[i+1]) svg+=`<path class="${litBot}" d="M0,${yBot} H16 V${yMid}"/>`;
+        svg+=`<path d="M16,${yMid} H32"/>`;
+      }
+      svg+=`</svg>`;
+      conn.innerHTML=svg;
+      roundEl.appendChild(conn);
+    }
+    container.appendChild(roundEl);
+  });
+
+  // Drag-to-scroll
+  const scroll=document.getElementById('bracket-scroll');
+  let isDown=false, startX, scrollLeft;
+  scroll.onmousedown=e=>{ isDown=true; startX=e.pageX-scroll.offsetLeft; scrollLeft=scroll.scrollLeft; };
+  scroll.onmouseleave=()=>{ isDown=false; };
+  scroll.onmouseup=()=>{ isDown=false; };
+  scroll.onmousemove=e=>{ if(!isDown)return; e.preventDefault(); const x=e.pageX-scroll.offsetLeft; scroll.scrollLeft=scrollLeft-(x-startX); };
+}
+
+function findTeamMatch(teamName){
+  for(let gi=0;gi<groups.length;gi++){
+    const g=groups[gi];
+    propagateGroup(g);
+    for(let r=0;r<g.rounds.length;r++){
+      for(const m of g.rounds[r].matches){
+        if(m.a===teamName||m.b===teamName){
+          if(winnerOf(m)) continue;
+          return { groupName:g.name, roundLabel:g.rounds[r].label, match:m };
+        }
+      }
+    }
+  }
+  return null;
+}
+
+/* ================================================================
+   ALL TEAMS LIST + DETAIL VIEW
+================================================================ */
+function getAllTeams(){
+  const seen = new Set();
+  const list = [];
+  roster.forEach(p=>{
+    const t=(p.team||'').trim();
+    if(!t || seen.has(t)) return;
+    seen.add(t);
+    list.push(t);
+  });
+  return list.sort((a,b)=>a.localeCompare(b,'th'));
+}
+
+function renderTeamsList(){
+  const wrap = document.getElementById('teams-list');
+  const teams = getAllTeams();
+  if(!teams.length){
+    wrap.innerHTML = '<li class="empty">ยังไม่มีทีมในระบบ</li>';
+    return;
+  }
+  wrap.innerHTML = teams.map(team=>{
+    const members = roster.filter(p=>p.team===team);
+    const captain = members.find(p=>p.isCaptain);
+    const logo = teamLogos[team];
+    const logoHtml = logo
+      ? `<img src="${logo}" class="team-list-logo" alt="">`
+      : `<div class="avatar" style="width:48px;height:48px;font-size:16px;flex-shrink:0">${initials(team)}</div>`;
+    const captainInfo = captain ? ` • 👑 ${captain.name}` : '';
+    return `
+      <li class="team-list-card" onclick="openTeamDetail('${team.replace(/'/g,"\\'")}')">
+        ${logoHtml}
+        <div class="team-list-info">
+          <div class="team-list-name">${team}</div>
+          <div class="team-list-sub">${members.length} คน${captainInfo}</div>
+        </div>
+        <span class="team-rank-badge">›</span>
+      </li>`;
+  }).join('');
+}
+
+function openTeamDetail(teamName){
+  const members = roster.filter(p=>p.team===teamName);
+  const logo = teamLogos[teamName];
+  const logoImg = document.getElementById('team-detail-logo');
+  const logoPh  = document.getElementById('team-detail-logo-ph');
+  if(logo){
+    logoImg.src=logo; logoImg.style.display='block'; logoPh.style.display='none';
+  } else {
+    logoImg.style.display='none';
+    logoPh.style.display='flex'; logoPh.textContent=initials(teamName);
+  }
+
+  document.getElementById('team-detail-name').textContent = teamName;
+  const captain = members.find(p=>p.isCaptain);
+  document.getElementById('team-detail-sub').textContent =
+    `${members.length} คน` + (captain ? ` • 👑 หัวหน้าทีม: ${captain.name}` : '');
+
+  const rosterWrap = document.getElementById('team-detail-roster');
+  rosterWrap.innerHTML = members.map(p=>{
+    const ru = registeredUsers[normalize(p.name)] || {};
+    const displayName = ru.nickname ? `${ru.nickname} <span style="color:var(--muted);font-size:11px">(${p.name})</span>` : p.name;
+    const avatarHtml = ru.avatar
+      ? `<img src="${ru.avatar}" class="player-avatar-img" alt="">`
+      : `<div class="player-avatar-circle">${initials(p.name)}</div>`;
+    const captTag = p.isCaptain ? `<span class="captain-tag">👑</span>` : '';
+    return `
+      <div class="player-card" onclick="openProfileModal('${normalize(p.name)}')">
+        ${avatarHtml}
+        <div class="player-card-info">
+          <div class="player-card-name">${captTag} ${displayName}</div>
+          <div class="player-card-sub">${p.role}</div>
+        </div>
+      </div>`;
+  }).join('') || '<div class="empty">ยังไม่มีสมาชิกในทีม</div>';
+
+  document.getElementById('teams-list-view').style.display='none';
+  document.getElementById('team-detail-view').style.display='block';
+}
+
+function closeTeamDetail(){
+  document.getElementById('team-detail-view').style.display='none';
+  document.getElementById('teams-list-view').style.display='block';
+}
+
+/* ================================================================
+   LEADERBOARD (auto from match results)
+================================================================ */
+function computeTeamStats(){
+  const stats = {}; // teamName -> {wins, losses}
+  getAllTeams().forEach(t=>{ stats[t]={wins:0,losses:0}; });
+
+  groups.forEach(g=>{
+    propagateGroup(g);
+    g.rounds.forEach(round=>{
+      round.matches.forEach(m=>{
+        const w = winnerOf(m);
+        if(!w) return;
+        const loser = (w===m.a) ? m.b : m.a;
+        if(!stats[w]) stats[w]={wins:0,losses:0};
+        stats[w].wins++;
+        if(loser){
+          if(!stats[loser]) stats[loser]={wins:0,losses:0};
+          stats[loser].losses++;
+        }
+      });
+    });
+  });
+
+  return Object.entries(stats)
+    .map(([team,s])=>({ team, ...s, played: s.wins+s.losses }))
+    .sort((a,b)=>{
+      if(b.wins!==a.wins) return b.wins-a.wins;
+      if(a.losses!==b.losses) return a.losses-b.losses;
+      return a.team.localeCompare(b.team,'th');
+    });
+}
+
+function teamAvatarHtml(team, sizeClass){
+  const logo = teamLogos[team];
+  return logo
+    ? `<img src="${logo}" alt="">`
+    : `<div class="avatar">${initials(team)}</div>`;
+}
+
+function renderLeaderboard(){
+  const ranked = computeTeamStats();
+  const podiumEl = document.getElementById('lb-podium');
+  const listEl   = document.getElementById('lb-list');
+
+  if(!ranked.length){
+    podiumEl.innerHTML='';
+    listEl.innerHTML='<div class="empty">ยังไม่มีทีมในระบบ</div>';
+    return;
+  }
+
+  const top3 = ranked.slice(0,3);
+  const rest = ranked.slice(3);
+
+  const rankClasses = ['rank-1','rank-2','rank-3'];
+  const rankBoxes   = ['r1','r2','r3'];
+
+  podiumEl.innerHTML = top3.map((t,i)=>`
+    <div class="podium-slot ${rankClasses[i]}" onclick="openTeamDetail('${t.team.replace(/'/g,"\\'")}')">
+      <div class="podium-avatar-wrap">${teamAvatarHtml(t.team)}</div>
+      <div class="podium-name">${t.team}</div>
+      <div class="podium-score">${t.wins}W - ${t.losses}L</div>
+      <div class="podium-rank ${rankBoxes[i]}">${i+1}</div>
+    </div>
+  `).join('');
+
+  if(!rest.length){
+    listEl.innerHTML='';
+    return;
+  }
+
+  listEl.innerHTML = rest.map((t,i)=>`
+    <div class="lb-row" onclick="openTeamDetail('${t.team.replace(/'/g,"\\'")}')">
+      <div class="lb-rank-num">${i+4}</div>
+      <div class="lb-info">
+        <div class="lb-name">${t.team}</div>
+        <div class="lb-record">${t.wins} ชนะ • ${t.losses} แพ้</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+
+
+/* ================================================================
+   ADMIN ROSTER
+================================================================ */
+const ALL_ROLES=['Mid Lane','Jungle','Tank','Support','Carry','สำรอง'];
+
+function renderAdmin(){
+  const list=document.getElementById('admin-list');
+  list.innerHTML='';
+  roster.forEach((p,idx)=>{
+    const row=document.createElement('div');
+    row.className='admin-row';
+    row.innerHTML=`
+      <input type="text" value="${p.name}" onchange="updateRoster(${idx},'name',this.value)" placeholder="ชื่อ-นามสกุล">
+      <select onchange="updateRoster(${idx},'role',this.value)">
+        ${ALL_ROLES.map(r=>`<option value="${r}" ${r===p.role?'selected':''}>${r}</option>`).join('')}
+      </select>
+      <input type="text" value="${p.team}" onchange="updateRoster(${idx},'team',this.value)" placeholder="ชื่อทีม">
+      <select onchange="updateRosterCaptain(${idx},this.value)">
+        <option value="0" ${!p.isCaptain?'selected':''}>สมาชิก</option>
+        <option value="1" ${p.isCaptain?'selected':''}>👑 หัวหน้า</option>
+      </select>
+      <button class="icon-btn" onclick="removeRoster(${idx})" title="ลบ">✕</button>`;
+    list.appendChild(row);
+  });
+  renderTeamSummary();
+}
+
+function updateRoster(idx,field,value){
+  roster[idx][field]=value;
+  if(currentUser&&normalize(roster[idx].name)===normalize(currentUser.name)){
+    currentUser.team=roster[idx].team;
+    currentUser.role=roster[idx].role;
+    if(registeredUsers[normalize(currentUser.name)]){
+      registeredUsers[normalize(currentUser.name)].team=currentUser.team;
+      registeredUsers[normalize(currentUser.name)].role=currentUser.role;
+    }
+    renderMyTeam();
+  }
+  renderTeamSummary();
+  saveAppData();
+}
+
+function updateRosterCaptain(idx,val){
+  roster[idx].isCaptain=(val==='1');
+  // sync to registeredUsers
+  const ru=registeredUsers[normalize(roster[idx].name)];
+  if(ru) ru.isCaptain=roster[idx].isCaptain;
+  if(currentUser&&normalize(roster[idx].name)===normalize(currentUser.name)){
+    currentUser.isCaptain=roster[idx].isCaptain;
+    renderMyTeam();
+  }
+  saveAppData();
+}
+
+function removeRoster(idx){
+  const removed = roster[idx];
+  roster.splice(idx,1);
+
+  if(removed){
+    const normName = normalize(removed.name);
+    // remove their registration record entirely
+    if(registeredUsers[normName]) delete registeredUsers[normName];
+
+    // if it's the currently logged-in user, log them out of "my team"
+    if(currentUser && normalize(currentUser.name)===normName){
+      currentUser = null;
+      try{ localStorage.removeItem('rov-arena-myname'); }catch(e){}
+      renderMyTeam();
+    }
+  }
+
+  renderAdmin();
+  saveAppData(true);
+}
+
+function addRosterRow(){
+  roster.push({name:'',role:'Mid Lane',team:'',isCaptain:false});
+  renderAdmin(); saveAppData(true);
+}
+
+function renderTeamSummary(){
+  const summary=document.getElementById('team-summary');
+  const teams={};
+  roster.forEach(p=>{
+    const t=(p.team||'').trim()||'(ยังไม่ระบุทีม)';
+    if(!teams[t]) teams[t]={count:0,captain:''};
+    teams[t].count++;
+    if(p.isCaptain) teams[t].captain=p.name;
+  });
+  summary.innerHTML=Object.entries(teams).map(([team,info])=>{
+    const logo=teamLogos[team];
+    const avatarHtml=logo
+      ?`<img src="${logo}" alt="" style="width:32px;height:32px;border-radius:50%;object-fit:cover;flex-shrink:0">`
+      :`<div class="avatar">${initials(team)}</div>`;
+    const captainInfo=info.captain?`<span style="color:var(--gold);font-size:11px"> • 👑 ${info.captain}</span>`:'';
+    const isUnassigned = team==='(ยังไม่ระบุทีม)';
+    const delBtn = isUnassigned ? '' :
+      `<button class="icon-btn" style="margin-left:auto" title="ลบทีมนี้ทั้งหมด" onclick="removeTeam('${team.replace(/'/g,"\\'")}')">✕</button>`;
+    return `<li>${avatarHtml} ${team} <span class="role-tag">${info.count} คน</span>${captainInfo}${delBtn}</li>`;
+  }).join('')||'<li class="empty">ยังไม่มีทีม</li>';
+}
+
+function removeTeam(teamName){
+  if(!confirm(`ลบทีม "${teamName}" และผู้เล่นทั้งหมดในทีมนี้ออกจากรายชื่อ?`)) return;
+
+  const membersToRemove = roster.filter(p=>p.team===teamName);
+  roster = roster.filter(p=>p.team!==teamName);
+
+  membersToRemove.forEach(p=>{
+    const normName = normalize(p.name);
+    if(registeredUsers[normName]) delete registeredUsers[normName];
+    if(currentUser && normalize(currentUser.name)===normName){
+      currentUser = null;
+      try{ localStorage.removeItem('rov-arena-myname'); }catch(e){}
+    }
+  });
+
+  delete teamLogos[teamName];
+
+  // remove this team's name from any bracket matches (set slot back to empty)
+  groups.forEach(g=>{
+    g.rounds.forEach(round=>{
+      round.matches.forEach(m=>{
+        if(m.a===teamName) m.a=null;
+        if(m.b===teamName) m.b=null;
+      });
+    });
+  });
+
+  renderAdmin();
+  renderMyTeam();
+  renderGroupsAdmin();
+  drawGroupBracket(activeGroupIdx);
+  saveAppData(true);
+}
+
+/* ================================================================
+   ADMIN PENALTY
+================================================================ */
+function renderPenaltyAdmin(){
+  const list=document.getElementById('penalty-list');
+  const players=Object.values(registeredUsers);
+  if(!players.length){ list.innerHTML='<div class="empty">ยังไม่มีผู้เล่นลงทะเบียน</div>'; return; }
+  list.innerHTML='';
+  players.forEach(ru=>{
+    const div=document.createElement('div');
+    div.style.cssText='display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);flex-wrap:wrap;';
+    const avatarHtml=ru.avatar
+      ?`<img src="${ru.avatar}" style="width:32px;height:32px;border-radius:50%;object-fit:cover;flex-shrink:0">`
+      :`<div class="avatar" style="flex-shrink:0">${initials(ru.name)}</div>`;
+    div.innerHTML=`
+      ${avatarHtml}
+      <div style="flex:1;min-width:0">
+        <div style="font-weight:700;font-size:13px">${ru.name}</div>
+        <div style="font-size:11px;color:var(--muted)">${ru.team} • ${ru.role}</div>
+      </div>
+      ${ru.penalty?`<span style="color:var(--danger);font-size:12px;font-weight:700">⚠️ ปรับแพ้แล้ว</span>`:''}
+      <button class="btn btn-sm ${ru.penalty?'secondary':'danger-btn'}" onclick="togglePenalty('${normalize(ru.name)}',${!ru.penalty})">
+        ${ru.penalty?'✅ ยกเลิกโทษ':'⚠️ ปรับแพ้'}
+      </button>`;
+    list.appendChild(div);
+  });
+}
+
+function togglePenalty(normName,penaltyState){
+  if(!registeredUsers[normName]) return;
+  registeredUsers[normName].penalty=penaltyState;
+  if(currentUser&&normalize(currentUser.name)===normName){
+    currentUser.penalty=penaltyState;
+    renderMyTeam();
+  }
+  saveAppData();
+  renderPenaltyAdmin();
+}
+
+/* ================================================================
+   ADMIN GROUPS / BRACKET EDITOR
+================================================================ */
+function addGroup(){
+  const letters=['A','B','C','D','E','F','G','H'];
+  const name='สาย '+(letters[groups.length]||String(groups.length+1));
+  groups.push({
+    name,
+    rounds:[
+      { label:'รอบ 1', matches:[
+        {a:'',b:'',scoreA:null,scoreB:null},
+        {a:'',b:'',scoreA:null,scoreB:null},
+      ]},
+      { label:'รอบชิงชนะเลิศ', matches:[
+        {a:null,b:null,scoreA:null,scoreB:null},
+      ]},
+    ]
+  });
+  saveAppData();
+  renderGroupsAdmin();
+  renderGroupTabs();
+  drawGroupBracket(activeGroupIdx);
+}
+
+function removeGroup(gIdx){
+  if(groups.length<=1){ alert('ต้องมีอย่างน้อย 1 สาย'); return; }
+  groups.splice(gIdx,1);
+  if(activeGroupIdx>=groups.length) activeGroupIdx=groups.length-1;
+  saveAppData(true);
+  renderGroupsAdmin();
+  renderGroupTabs();
+  drawGroupBracket(activeGroupIdx);
+}
+
+function renderGroupsAdmin(){
+  const wrap=document.getElementById('groups-admin');
+  wrap.innerHTML='';
+  groups.forEach((g,gIdx)=>{
+    const div=document.createElement('div');
+    div.className='group-editor';
+    div.innerHTML=`
+      <div class="group-editor-head">
+        <input type="text" value="${g.name}" style="font-weight:700;font-size:14px"
+          onchange="renameGroup(${gIdx},this.value)" placeholder="ชื่อสาย">
+        <button class="btn btn-sm secondary" onclick="addRoundToGroup(${gIdx})">+ เพิ่มรอบ</button>
+        <button class="btn btn-sm danger-btn" onclick="removeGroup(${gIdx})">ลบสาย</button>
+      </div>
+      <div id="group-rounds-${gIdx}"></div>
+    `;
+    wrap.appendChild(div);
+    renderGroupRoundsAdmin(gIdx);
+  });
+}
+
+function renameGroup(gIdx,val){
+  groups[gIdx].name=val.trim()||groups[gIdx].name;
+  renderGroupTabs();
+  drawGroupBracket(activeGroupIdx);
+  saveAppData();
+}
+
+function addRoundToGroup(gIdx){
+  const g=groups[gIdx];
+  const prevMatches=g.rounds.length?g.rounds[g.rounds.length-1].matches.length:2;
+  const newCount=Math.max(1,Math.floor(prevMatches/2));
+  const newRound={
+    label:'รอบที่ '+(g.rounds.length+1),
+    matches:Array.from({length:newCount},()=>({a:null,b:null,scoreA:null,scoreB:null}))
+  };
+  g.rounds.push(newRound);
+  saveAppData();
+  renderGroupsAdmin();
+  drawGroupBracket(activeGroupIdx);
+}
+
+function removeRoundFromGroup(gIdx,rIdx){
+  if(groups[gIdx].rounds.length<=1){ alert('ต้องมีอย่างน้อย 1 รอบ'); return; }
+  groups[gIdx].rounds.splice(rIdx,1);
+  saveAppData(true);
+  renderGroupsAdmin();
+  drawGroupBracket(activeGroupIdx);
+}
+
+function addMatchToRound(gIdx,rIdx){
+  groups[gIdx].rounds[rIdx].matches.push({a:'',b:'',scoreA:null,scoreB:null});
+  saveAppData();
+  renderGroupsAdmin();
+  drawGroupBracket(activeGroupIdx);
+}
+
+function removeMatchFromRound(gIdx,rIdx,mIdx){
+  const matches=groups[gIdx].rounds[rIdx].matches;
+  if(matches.length<=1){ alert('ต้องมีอย่างน้อย 1 คู่'); return; }
+  matches.splice(mIdx,1);
+  saveAppData(true);
+  renderGroupsAdmin();
+  drawGroupBracket(activeGroupIdx);
+}
+
+function renderGroupRoundsAdmin(gIdx){
+  const g=groups[gIdx];
+  const wrap=document.getElementById(`group-rounds-${gIdx}`);
+  if(!wrap) return;
+  wrap.innerHTML='';
+  propagateGroup(g);
+  g.rounds.forEach((round,rIdx)=>{
+    const rdiv=document.createElement('div');
+    rdiv.style.cssText='margin-bottom:12px;';
+    rdiv.innerHTML=`
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
+        <input type="text" value="${round.label}" style="flex:1;min-width:100px;font-size:12px;padding:6px 8px"
+          onchange="renameRound(${gIdx},${rIdx},this.value)" placeholder="ชื่อรอบ">
+        <button class="btn btn-sm secondary" onclick="addMatchToRound(${gIdx},${rIdx})">+ คู่</button>
+        <button class="btn btn-sm danger-btn" onclick="removeRoundFromGroup(${gIdx},${rIdx})">ลบรอบ</button>
+      </div>
+      <div id="group-${gIdx}-round-${rIdx}-matches"></div>`;
+    wrap.appendChild(rdiv);
+
+    const mwrap=rdiv.querySelector(`#group-${gIdx}-round-${rIdx}-matches`);
+    round.matches.forEach((m,mIdx)=>{
+      const editable=(rIdx===0);
+      const mb=document.createElement('div');
+      mb.className='bm-block';
+      mb.innerHTML=`
+        <div class="bm-title">${round.label} • คู่ที่ ${mIdx+1}</div>
+        <div class="bm-row">
+          ${editable
+            ?`<input type="text" value="${m.a??''}" placeholder="ชื่อทีม A" onchange="setGroupTeam(${gIdx},${rIdx},${mIdx},'a',this.value)">`
+            :`<input type="text" value="${m.a??'รอผลจากรอบก่อน'}" disabled style="opacity:.6">`}
+          <input type="number" value="${m.scoreA??''}" placeholder="-" onchange="setGroupScore(${gIdx},${rIdx},${mIdx},'scoreA',this.value)">
+        </div>
+        <div class="bm-row">
+          ${editable
+            ?`<input type="text" value="${m.b??''}" placeholder="ชื่อทีม B" onchange="setGroupTeam(${gIdx},${rIdx},${mIdx},'b',this.value)">`
+            :`<input type="text" value="${m.b??'รอผลจากรอบก่อน'}" disabled style="opacity:.6">`}
+          <input type="number" value="${m.scoreB??''}" placeholder="-" onchange="setGroupScore(${gIdx},${rIdx},${mIdx},'scoreB',this.value)">
+        </div>
+        ${mIdx>0?`<button class="btn btn-sm danger-btn" style="margin-top:6px" onclick="removeMatchFromRound(${gIdx},${rIdx},${mIdx})">ลบคู่นี้</button>`:''}`;
+      mwrap.appendChild(mb);
+    });
+  });
+}
+
+function renameRound(gIdx,rIdx,val){
+  groups[gIdx].rounds[rIdx].label=val.trim()||groups[gIdx].rounds[rIdx].label;
+  drawGroupBracket(activeGroupIdx);
+  saveAppData();
+}
+
+function setGroupTeam(gIdx,rIdx,mIdx,slot,value){
+  groups[gIdx].rounds[rIdx].matches[mIdx][slot]=value.trim()||null;
+  renderGroupsAdmin();
+  drawGroupBracket(activeGroupIdx);
+  saveAppData();
+}
+
+function setGroupScore(gIdx,rIdx,mIdx,slot,value){
+  groups[gIdx].rounds[rIdx].matches[mIdx][slot]=value===''?null:Number(value);
+  renderGroupsAdmin();
+  drawGroupBracket(activeGroupIdx);
+  renderMyTeam();
+  renderLeaderboard();
+  saveAppData();
+}
+
+/* ================================================================
+   BOOT
+================================================================ */
+loadAppData();
+</script>
+</body>
+</html>
